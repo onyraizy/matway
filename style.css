@@ -43,7 +43,6 @@ body::before {
   z-index: -1;
   animation: float 14s ease-in-out infinite;
 }
-
 .blob-1 { background: #d4ff3f; top: -200px; left: -150px; }
 .blob-2 { background: #ff3f8a; bottom: -200px; right: -150px; animation-delay: -7s; }
 
@@ -57,6 +56,7 @@ main {
   margin: 0 auto;
   padding: 64px 24px 60px;
   position: relative;
+  z-index: 1;
 }
 
 /* HERO */
@@ -77,9 +77,10 @@ main {
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.6),
     0 0 0 1px rgba(212, 255, 63, 0.15);
-  transform-style: preserve-3d;
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
-  will-change: transform;
+  transition: box-shadow 0.4s ease;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .photo-wrap:hover {
@@ -87,6 +88,14 @@ main {
     0 30px 80px rgba(0, 0, 0, 0.6),
     0 0 0 1px rgba(212, 255, 63, 0.6),
     0 0 60px rgba(212, 255, 63, 0.2);
+}
+
+.photo-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.4s ease;
+  will-change: transform;
 }
 
 .photo {
@@ -97,8 +106,8 @@ main {
   object-fit: cover;
   opacity: 0;
   transition: opacity 1.1s ease;
+  pointer-events: none;
 }
-
 .photo.active { opacity: 1; }
 
 .badge {
@@ -115,6 +124,7 @@ main {
   text-transform: uppercase;
   z-index: 5;
   animation: pulse 2.4s ease-in-out infinite;
+  pointer-events: none;
 }
 
 @keyframes pulse {
@@ -122,6 +132,56 @@ main {
   50% { transform: scale(1.06); }
 }
 
+.slap-counter {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--accent);
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 255, 63, 0.4);
+  z-index: 5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.slap-counter b { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* анимация шлепка */
+@keyframes slap {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25%      { transform: scale(0.95) rotate(-3deg); }
+  50%      { transform: scale(1.03) rotate(3deg); }
+  75%      { transform: scale(0.98) rotate(-2deg); }
+}
+
+.photo-wrap.slapped { animation: slap 0.5s ease; }
+.sticker.slapped    { animation: slap 0.5s ease; }
+
+.slap-text {
+  position: absolute;
+  color: var(--pink);
+  font-weight: 900;
+  font-size: 28px;
+  pointer-events: none;
+  text-shadow: 0 0 20px var(--pink), 0 0 40px rgba(255, 63, 138, 0.6);
+  animation: slapText 0.9s ease forwards;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+@keyframes slapText {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-10deg); }
+  20%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(5deg); }
+  100% { opacity: 0; transform: translate(-50%, -150%) scale(1) rotate(0deg); }
+}
+
+/* HERO TEXT */
 .hero-text .tag {
   font-size: 11px;
   letter-spacing: 0.25em;
@@ -157,14 +217,13 @@ main {
   letter-spacing: 0.02em;
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
 }
-
 .sub b { color: var(--text); font-weight: 700; }
 
 .sub2 {
   margin-top: 10px;
   font-size: 13px;
   color: var(--muted);
-  opacity: 0.7;
+  opacity: 0.75;
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
 }
 
@@ -219,8 +278,6 @@ main {
     color 0.35s ease,
     background 0.35s ease;
   border-radius: 8px;
-  padding-left: 0;
-  padding-right: 0;
 }
 
 .price-list li.visible {
@@ -231,12 +288,13 @@ main {
 .price-list li:hover {
   padding-left: 16px;
   padding-right: 16px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 63, 138, 0.08);
 }
 
 .price-list .name {
   font-size: 17px;
   letter-spacing: -0.01em;
+  color: var(--pink);
 }
 
 .price-list .price {
@@ -244,26 +302,13 @@ main {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition: color 0.35s ease;
+  color: var(--pink);
+  transition: text-shadow 0.35s ease;
 }
 
 .price-list li:hover .name,
 .price-list li:hover .price {
-  color: var(--accent);
-}
-
-/* spicy rows */
-.price-list li.spicy .name { color: var(--pink); }
-.price-list li.spicy .price { color: var(--pink); }
-
-.price-list li.spicy:hover {
-  background: rgba(255, 63, 138, 0.08);
-}
-
-.price-list li.spicy:hover .name,
-.price-list li.spicy:hover .price {
-  color: var(--pink);
-  text-shadow: 0 0 20px rgba(255, 63, 138, 0.6);
+  text-shadow: 0 0 20px rgba(255, 63, 138, 0.7);
 }
 
 /* CTA */
@@ -279,33 +324,58 @@ main {
   font-style: italic;
 }
 
-.cta a {
+.contacts {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.tg-btn {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 22px 42px;
+  gap: 12px;
+  padding: 20px 36px;
   background: var(--accent);
   color: #0a0a0a;
   text-decoration: none;
   border-radius: 100px;
   font-weight: 700;
-  font-size: 16px;
-  letter-spacing: -0.01em;
+  font-size: 15px;
   transition: transform 0.35s ease, box-shadow 0.35s ease;
-  box-shadow: 0 0 0 rgba(212, 255, 63, 0);
 }
 
-.cta a:hover {
+.tg-btn:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 50px rgba(212, 255, 63, 0.45);
 }
 
-.cta .arrow {
-  display: inline-block;
-  transition: transform 0.35s ease;
+.tg-btn .arrow { display: inline-block; transition: transform 0.35s ease; }
+.tg-btn:hover .arrow { transform: translateX(4px); }
+
+.phone-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 32px;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.35s ease, transform 0.35s ease, color 0.35s ease;
 }
 
-.cta a:hover .arrow { transform: translateX(4px); }
+.phone-btn:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(255, 63, 138, 0.25);
+}
 
 /* FOOTER */
 footer {
@@ -316,6 +386,78 @@ footer {
   color: var(--muted);
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* STICKERS */
+.sticker {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: grab;
+  z-index: 40;
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(212, 255, 63, 0.35);
+  transition: box-shadow 0.3s ease;
+  transform: rotate(var(--rot, 0deg));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sticker:hover {
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(212, 255, 63, 0.8),
+    0 0 30px rgba(212, 255, 63, 0.35);
+}
+
+.sticker.dragging {
+  cursor: grabbing;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(255, 63, 138, 0.8),
+    0 0 40px rgba(255, 63, 138, 0.5);
+}
+
+.sticker.sticker-in {
+  animation: stickerIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes stickerIn {
+  from { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(0); }
+  to   { opacity: 1; transform: rotate(var(--rot, 0deg)) scale(1); }
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--pink);
+  color: #fff;
+  padding: 14px 28px;
+  border-radius: 100px;
+  font-weight: 700;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  z-index: 999;
+  pointer-events: none;
+  box-shadow: 0 10px 40px rgba(255, 63, 138, 0.5);
+  white-space: nowrap;
+  max-width: 90vw;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 /* MOBILE */
@@ -328,10 +470,7 @@ footer {
     min-height: auto;
   }
 
-  .photo-wrap {
-    max-width: 300px;
-    margin: 0 auto;
-  }
+  .photo-wrap { max-width: 300px; margin: 0 auto; }
 
   .hero-text { text-align: center; }
 
@@ -340,10 +479,14 @@ footer {
   .prices-head { flex-direction: column; align-items: flex-start; gap: 8px; }
 
   .price-list .name,
-  .price-list .price { font-size: 15px; }
+  .price-list .price { font-size: 14px; }
 
   .cta { margin-top: 70px; }
-  .cta a { padding: 18px 32px; font-size: 15px; }
+
+  .tg-btn,
+  .phone-btn { padding: 16px 26px; font-size: 14px; }
 
   footer { margin-top: 70px; font-size: 11px; }
+
+  .sticker { width: 70px; height: 70px; }
 }

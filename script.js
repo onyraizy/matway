@@ -7,7 +7,7 @@ if (photos.length > 1) {
     photos[current].classList.remove('active');
     current = (current + 1) % photos.length;
     photos[current].classList.add('active');
-  }, 3500);
+  }, 3200);
 }
 
 // --- Плавное появление прайса при скролле ---
@@ -26,7 +26,7 @@ const observer = new IntersectionObserver(
 );
 
 items.forEach((li, i) => {
-  li.style.transitionDelay = `${i * 0.05}s`;
+  li.style.transitionDelay = `${i * 0.04}s`;
   observer.observe(li);
 });
 
@@ -45,3 +45,14 @@ if (photoWrap) {
     photoWrap.style.transform = 'perspective(1000px) rotateY(0) rotateX(0)';
   });
 }
+
+// --- Пасхалка: клик по цене -> маленький "пшик" ---
+document.querySelectorAll('.price-list .price').forEach((el) => {
+  el.addEventListener('click', () => {
+    el.style.transform = 'scale(1.2)';
+    el.style.transition = 'transform 0.15s ease';
+    setTimeout(() => {
+      el.style.transform = 'scale(1)';
+    }, 180);
+  });
+});
